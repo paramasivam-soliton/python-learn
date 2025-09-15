@@ -20,3 +20,11 @@ class BookRepository:
             if book.id == book_id:
                 return book
         return None
+    
+    def update(self, book_id: int, update_data: dict) -> Optional[Book]:
+        for idx, book in enumerate(self._books):
+            if book.id == book_id:
+                updated_book = book.model_copy(update=update_data, deep=True)
+                self._books[idx] = updated_book
+                return updated_book
+        return None

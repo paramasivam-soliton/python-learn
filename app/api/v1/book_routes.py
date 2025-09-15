@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, Path
 from typing import List
 from app.domain.book_entity import Book
 from app.application.book_service import BookService
@@ -11,11 +11,14 @@ from app.api.v1.book_schemas import (
     MessageResponse
 )
 
+
 router = APIRouter()
+
 
 # Dependency injection
 repository = BookRepository()
 service = BookService(repository)
+
 
 @router.post(
     "/",
@@ -30,6 +33,7 @@ def create_book(book_request: BookCreateRequest):
     """
     return service.create_book(book_request.dict())
 
+
 @router.get(
     "/",
     response_model=List[BookResponse],
@@ -43,6 +47,7 @@ def get_books():
     """
     return service.get_books()
 
+
 @router.get(
     "/{book_id}",
     response_model=BookResponse,
@@ -50,7 +55,7 @@ def get_books():
     summary="Get a book by ID",
     response_description="The book with the specified ID"
 )
-def get_book(book_id: int):
+def get_book(book_id: int = Path(gt=0)):
     """
     Retrieve a book by its ID.
     """
@@ -58,3 +63,20 @@ def get_book(book_id: int):
     if not book:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
     return book
+
+@router.put(
+    "/{book_id}",
+    response_model=BookResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Update a book by ID",
+    response_description="The updated book"
+)
+def update_book(book_id: int, book_request: BookUpdateRequest):
+    """
+    Update a book by its ID.
+    """
+    updated_book = service.update_book(book_id, book_request.dict())
+    if not updated_book:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
+
+    return updated_book
