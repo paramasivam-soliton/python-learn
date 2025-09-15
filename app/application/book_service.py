@@ -21,3 +21,6 @@ class BookService:
             return None
         
         return self.repository.update(book_id, update_data)
+    
+    def delete_book(self, book_id: int) -> bool:
+        return self.repository.delete(book_id)

@@ -66,7 +66,7 @@ def get_book(book_id: int = Path(gt=0)):
 
 @router.put(
     "/{book_id}",
-    response_model=BookResponse,
+    response_model=MessageResponse,
     status_code=status.HTTP_200_OK,
     summary="Update a book by ID",
     response_description="The updated book"
@@ -79,4 +79,20 @@ def update_book(book_id: int, book_request: BookUpdateRequest):
     if not updated_book:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
 
-    return updated_book
+    return {"message": "Book updated successfully"}
+
+@router.delete(
+    "/{book_id}",
+    response_model=MessageResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Delete a book by ID",
+    response_description="A message confirming deletion"
+)
+def delete_book(book_id: int = Path(gt=0)):
+    """
+    Delete a book by its ID.
+    """
+    if not service.delete_book(book_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
+
+    return {"message": "Book deleted successfully"}

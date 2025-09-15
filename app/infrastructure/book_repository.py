@@ -28,3 +28,10 @@ class BookRepository:
                 self._books[idx] = updated_book
                 return updated_book
         return None
+    
+    def delete(self, book_id: int) -> bool:
+        for idx, book in enumerate(self._books):
+            if book.id == book_id:
+                del self._books[idx]
+                return True
+        return False
