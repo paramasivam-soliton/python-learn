@@ -1,37 +1,39 @@
+from sqlalchemy.orm import Session
 from typing import List, Optional
-from app.domain.book_entity import Book
+from app.domain.book_entity import Book, BookORM
 
 class BookRepository:
     def __init__(self):
         self._books: List[Book] = []
         self._id_counter = 1
     
-    def create(self, book_data: dict) -> Book:
-        book = Book(id=self._id_counter, **book_data)
-        self._id_counter += 1
-        self._books.append(book)
+    def create(self, db: Session, book_data: dict) -> BookORM:
+        book = BookORM(**book_data)
+        db.add(book)
+        db.commit()
+        db.refresh(book)
         return book
 
-    def get_all(self) -> List[Book]:
-        return self._books
+    def get_all(self, db: Session) -> List[BookORM]:
+        return db.query(BookORM).all()
     
-    def get_by_id(self, book_id: int) -> Optional[Book]:
-        for book in self._books:
-            if book.id == book_id:
-                return book
-        return None
+    def get_by_id(self, db: Session, book_id: int) -> Optional[BookORM]:
+        return db.query(BookORM).filter(BookORM.id == book_id).first()
     
-    def update(self, book_id: int, update_data: dict) -> Optional[Book]:
-        for idx, book in enumerate(self._books):
-            if book.id == book_id:
-                updated_book = book.model_copy(update=update_data, deep=True)
-                self._books[idx] = updated_book
-                return updated_book
-        return None
+    def update(self, db: Session, book_id: int, update_data: dict) -> Optional[BookORM]:
+        book = db.query(BookORM).filter(BookORM.id == book_id).first()
+        if not book:
+            return None
+        for key, value in update_data.items():
+            setattr(book, key, value)
+        db.commit()
+        db.refresh(book)
+        return book
     
-    def delete(self, book_id: int) -> bool:
-        for idx, book in enumerate(self._books):
-            if book.id == book_id:
-                del self._books[idx]
-                return True
-        return False
+    def delete(self, db, book_id: int) -> bool:
+        book = db.query(BookORM).filter(BookORM.id == book_id).first()
+        if not book:
+            return False
+        db.delete(book)
+        db.commit()
+        return True

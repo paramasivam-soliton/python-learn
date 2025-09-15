@@ -2,6 +2,12 @@ fastapi==0.115.0          # Web framework
 uvicorn==0.30.0           # ASGI server for running FastAPI
 pydantic==2.9.2           # Data validation and settings
 python-dotenv==1.0.1      # Environment variable handling (for future DB configs)
+# alembic==1.10.2            # Database migration tool
+pydantic-settings  # Settings management for Pydantic
+
+# Database
+SQLAlchemy==2.0.35
+psycopg2-binary==2.9.10
 
 # For testing
 pytest==8.3.3
