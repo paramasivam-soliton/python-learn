@@ -17,6 +17,19 @@ router = APIRouter()
 repository = BookRepository()
 service = BookService(repository)
 
+@router.post(
+    "/",
+    response_model=BookResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a new book",
+    response_description="The newly created book"
+)
+def create_book(book_request: BookCreateRequest):
+    """
+    Create a new book and return it.
+    """
+    return service.create_book(book_request.dict())
+
 @router.get(
     "/",
     response_model=List[BookResponse],
@@ -25,4 +38,23 @@ service = BookService(repository)
     response_description="List of all books"
 )
 def get_books():
+    """
+    Retrieve all books.
+    """
     return service.get_books()
+
+@router.get(
+    "/{book_id}",
+    response_model=BookResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Get a book by ID",
+    response_description="The book with the specified ID"
+)
+def get_book(book_id: int):
+    """
+    Retrieve a book by its ID.
+    """
+    book = service.get_book(book_id)
+    if not book:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
+    return book
